@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brisbane 2032 – Official Visitor Hub</title>
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Header – no navigation bar -->
+    <header>
+      <div class="header-top">
+        <h1>🏟️ Brisbane 2032</h1>
+        <p>Official Visitor Hub</p>
+      </div>
+    </header>
+
+    <!-- ========================== -->
+    <!-- SECTION 1: Venue Finder -->
+    <!-- ========================== -->
+    <section id="venue-finder">
+      <div class="hero">
+        <div class="hero-content">
+          <h2>Your personal Olympic companion</h2>
+          <p>Search for venues, check accessibility, monitor crowd levels, and save your favourites.</p>
+          <div class="features">
+            <div class="feature-box"><span class="feature-icon">🔍</span><h4>Quick Search</h4><p>Find any venue instantly.</p></div>
+            <div class="feature-box"><span class="feature-icon">🗺️</span><h4>Interactive Map</h4><p>See all venues on a live map.</p></div>
+            <div class="feature-box"><span class="feature-icon">♿</span><h4>Accessibility Info</h4><p>Step‑free access clearly marked.</p></div>
+            <div class="feature-box"><span class="feature-icon">👥</span><h4>Live Crowd Levels</h4><p>Avoid busy areas.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div id="search-container">
+        <input type="text" id="search-input" placeholder="Search for a venue (e.g. Victoria Park)...">
+        <button id="search-btn">🔍 Search</button>
+      </div>
+
+      <!-- Venue List -->
+      <div id="venue-list"></div>
+
+      <!-- Map -->
+      <div id="map"></div>
+
+      <!-- Favourites Panel -->
+      <button id="fav-toggle">❤️ My Favourites</button>
+      <div id="favourites-panel" style="display:none;">
+        <h3>My Favourite Venues</h3>
+        <ul id="fav-list"></ul>
+      </div>
+    </section>
+
+    <!-- ========================== -->
+    <!-- SECTION 2: Public Transport -->
+    <!-- ========================== -->
+    <section id="transport">
+      <div class="content-card">
+        <h2>🚌 Public Transport to Your Venue</h2>
+        <p>Select a venue to see the nearest public transport stops and Olympic shuttle services.</p>
+
+        <div class="transport-controls">
+          <label for="venue-select-transport">Choose a venue:</label>
+          <select id="venue-select-transport">
+            <option value="">-- Select a venue --</option>
+          </select>
+        </div>
+
+        <div id="transport-details" style="margin-top: 1.5rem;"></div>
+
+        <div class="transport-summary">
+          <div class="summary-item">
+            <span class="icon">🚊</span>
+            <strong>Train &amp; Bus Services Enhanced</strong>
+            <span class="badge green">Active</span>
+          </div>
+          <div class="summary-item">
+            <span class="icon">🚍</span>
+            <strong>Olympic Express Shuttles (Free)</strong>
+            <span class="badge green">Active</span>
+          </div>
+          <div class="summary-item">
+            <span class="icon">🚲</span>
+            <strong>Bike &amp; E‑scooter Parking</strong>
+            <span class="badge">Available</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================== -->
+    <!-- SECTION 3: Accessibility Settings -->
+    <!-- ========================== -->
+    <section id="accessibility">
+      <div class="content-card">
+        <h2>♿ Accessibility Settings</h2>
+        <p>Customise your venue search. Settings apply immediately to the map and list above.</p>
+
+        <div class="settings-form">
+          <div class="setting-item">
+            <label class="switch-label" for="toggle-stepfree">
+              <span>Show only step‑free venues</span>
+              <input type="checkbox" id="toggle-stepfree" class="toggle-switch" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-item">
+            <label class="switch-label" for="toggle-wheelchair">
+              <span>Wheelchair‑accessible toilets only</span>
+              <input type="checkbox" id="toggle-wheelchair" class="toggle-switch" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-item">
+            <label for="font-size">Font Size</label>
+            <select id="font-size">
+              <option value="default">Default</option>
+              <option value="large">Large</option>
+              <option value="xlarge">Extra Large</option>
+            </select>
+          </div>
+          <button id="apply-accessibility" class="btn-primary">Apply Settings</button>
+        </div>
+
+        <div id="accessibility-status" class="status-message"></div>
+      </div>
+    </section>
+
+    <!-- ========================== -->
+    <!-- SECTION 4: Real‑time Crowd Alerts -->
+    <!-- ========================== -->
+    <section id="alerts">
+      <div class="content-card">
+        <h2>📢 Live Crowd Alerts</h2>
+        <p>Real‑time occupancy levels for each venue. Data refreshes every 30 seconds.</p>
+
+        <div id="alerts-list">
+          <!-- Dynamically populated by JS -->
+        </div>
+
+        <div class="alerts-footer">
+          <button id="refresh-alerts" class="btn-secondary">🔄 Refresh Now</button>
+          <span id="last-updated"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <p>Brisbane 2032 Venue Finder – A prototype digital solution for the Olympic Games.</p>
+      <p>Data sources: Brisbane 2032 Organising Committee & OpenStreetMap. For demonstration only.</p>
+    </footer>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- App Scripts -->
+  <script src="js/venues.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/favourites.js"></script>
+  <script src="js/transport.js"></script>
+  <script src="js/accessibility.js"></script>
+  <script src="js/alerts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
