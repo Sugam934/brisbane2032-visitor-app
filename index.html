@@ -2,170 +2,730 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Brisbane 2032 – Official Visitor Hub</title>
-  <!-- Leaflet CSS -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Brisbane 2032 – Official Visitor Hub | Enhanced Experience</title>
+  <!-- Leaflet CSS & JS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="css/style.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Font Awesome 6 (free icons) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      scroll-behavior: smooth;
+    }
+
+    /* Sticky navigation (4 clickable topics) */
+    .sticky-nav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      padding: 0.8rem 2rem;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+    }
+
+    .nav-topic {
+      background: transparent;
+      border: none;
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 0.6rem 1.4rem;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: #1e293b;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: inherit;
+    }
+
+    .nav-topic i {
+      font-size: 1.2rem;
+    }
+
+    .nav-topic:hover {
+      background: #e2e8f0;
+      transform: translateY(-2px);
+    }
+
+    .nav-topic:active {
+      transform: translateY(1px);
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #0b2b40 0%, #1a4d6b 100%);
+      color: white;
+      padding: 2rem 2rem 1.8rem;
+      text-align: center;
+    }
+
+    .header-top h1 {
+      font-size: 2.5rem;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .header-top p {
+      font-size: 1.2rem;
+      opacity: 0.9;
+      margin-top: 6px;
+    }
+
+    /* Hero Features (clickable cards) */
+    .hero {
+      background: white;
+      margin: 2rem 2rem 1rem;
+      border-radius: 2rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+      padding: 2rem;
+    }
+
+    .hero-content h2 {
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin-top: 2rem;
+      justify-content: space-between;
+    }
+
+    .feature-box {
+      flex: 1;
+      min-width: 180px;
+      background: #f1f5f9;
+      border-radius: 1.5rem;
+      padding: 1.2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s;
+      border: 1px solid #e2e8f0;
+    }
+
+    .feature-box:hover {
+      background: #e6f0ff;
+      transform: translateY(-6px);
+      box-shadow: 0 12px 20px rgba(0, 0, 0, 0.1);
+      border-color: #3b82f6;
+    }
+
+    .feature-icon {
+      font-size: 2.5rem;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    /* General sections */
+    section {
+      margin: 2rem 2rem;
+      scroll-margin-top: 80px;
+    }
+
+    .content-card {
+      background: white;
+      border-radius: 1.75rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+      padding: 1.8rem 2rem;
+      transition: all 0.2s;
+    }
+
+    .content-card h2 {
+      font-size: 1.6rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* search + map */
+    #search-container {
+      display: flex;
+      gap: 12px;
+      margin: 0 2rem 1.5rem;
+    }
+
+    #search-input {
+      flex: 1;
+      padding: 12px 20px;
+      border-radius: 60px;
+      border: 1px solid #cbd5e1;
+      font-size: 1rem;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    #search-input:focus {
+      border-color: #1e88e5;
+      box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.2);
+    }
+
+    #search-btn {
+      background: #0f3b4c;
+      color: white;
+      border: none;
+      padding: 0 28px;
+      border-radius: 60px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    #search-btn:hover {
+      background: #0e5a6f;
+    }
+
+    #venue-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 2rem;
+    }
+
+    .venue-card {
+      background: white;
+      border-radius: 1rem;
+      padding: 1rem;
+      border-left: 5px solid #2c7da0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      transition: 0.2s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .venue-info h4 {
+      font-size: 1.2rem;
+    }
+
+    .fav-btn {
+      background: none;
+      border: none;
+      font-size: 1.6rem;
+      cursor: pointer;
+      color: #cbd5e1;
+      transition: 0.1s;
+    }
+
+    .fav-btn.active {
+      color: #ef4444;
+    }
+
+    #map {
+      height: 450px;
+      margin: 0 2rem 1.5rem;
+      border-radius: 1.5rem;
+      z-index: 1;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    #fav-toggle {
+      margin: 0 2rem 1rem;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 10px 20px;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    #favourites-panel {
+      background: white;
+      margin: 0 2rem 1.5rem;
+      border-radius: 1rem;
+      padding: 1.2rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    /* transport, accessibility, alerts */
+    .transport-controls {
+      margin-top: 1rem;
+    }
+    select {
+      padding: 8px 16px;
+      border-radius: 32px;
+      background: white;
+      border: 1px solid #cbd5e1;
+      font-size: 1rem;
+    }
+    .transport-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin-top: 1.8rem;
+      background: #eef2ff;
+      border-radius: 1rem;
+      padding: 1rem;
+    }
+    .summary-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      background: #e2e8f0;
+      padding: 4px 12px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+    }
+    .badge.green {
+      background: #c2f0c2;
+      color: #166534;
+    }
+    .settings-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      align-items: center;
+      margin: 1rem 0;
+    }
+    .setting-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .toggle-switch {
+      width: 40px;
+      height: 20px;
+    }
+    .btn-primary, .btn-secondary {
+      background: #1e5a6b;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 40px;
+      color: white;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .btn-secondary {
+      background: #2c3e50;
+    }
+    #alerts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 20px 0;
+    }
+    .alert-item {
+      background: #fef9e3;
+      border-radius: 1rem;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 6px solid #f59e0b;
+    }
+    .crowd-level {
+      font-weight: bold;
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+    .low { background: #bbf7d0; color: #166534; }
+    .medium { background: #fed7aa; color: #9a3412; }
+    .high { background: #fecaca; color: #991b1b; }
+    footer {
+      background: #0f172a;
+      color: #cbd5e1;
+      text-align: center;
+      padding: 2rem;
+      margin-top: 2rem;
+    }
+    @media (max-width: 700px) {
+      .sticky-nav { gap: 0.6rem; padding: 0.6rem; }
+      .nav-topic { font-size: 0.8rem; padding: 0.4rem 1rem; }
+      .features { flex-direction: column; }
+      section { margin: 1rem; }
+    }
+    .status-message {
+      margin-top: 12px;
+      font-style: italic;
+    }
+    i.fa, i.far, i.fas { pointer-events: none; }
+  </style>
 </head>
 <body>
-  <div id="app">
-    <!-- Header – no navigation bar -->
-    <header>
-      <div class="header-top">
-        <h1>🏟️ Brisbane 2032</h1>
-        <p>Official Visitor Hub</p>
+
+<!-- Sticky Nav: 4 main clickable topics -->
+<div class="sticky-nav">
+  <button class="nav-topic" data-section="venue-finder"><i class="fas fa-map-marker-alt"></i> Venue Finder</button>
+  <button class="nav-topic" data-section="transport"><i class="fas fa-bus"></i> Public Transport</button>
+  <button class="nav-topic" data-section="accessibility"><i class="fas fa-universal-access"></i> Accessibility</button>
+  <button class="nav-topic" data-section="alerts"><i class="fas fa-bell"></i> Live Alerts</button>
+</div>
+
+<header>
+  <div class="header-top">
+    <h1><i class="fas fa-city"></i> Brisbane 2032</h1>
+    <p>Official Visitor Hub — Seamless. Inclusive. Smart.</p>
+  </div>
+</header>
+
+<div id="app">
+  <!-- Hero with clickable feature boxes (4 topics) -->
+  <div class="hero">
+    <div class="hero-content">
+      <h2>Your personal Olympic companion</h2>
+      <p>Search for venues, check accessibility, monitor crowd levels, and save your favourites.</p>
+      <div class="features">
+        <div class="feature-box" data-feature="search"><span class="feature-icon">🔍</span><h4>Quick Search</h4><p>Find any venue instantly.</p></div>
+        <div class="feature-box" data-feature="map"><span class="feature-icon">🗺️</span><h4>Interactive Map</h4><p>See all venues on a live map.</p></div>
+        <div class="feature-box" data-feature="access"><span class="feature-icon">♿</span><h4>Accessibility Info</h4><p>Step‑free access clearly marked.</p></div>
+        <div class="feature-box" data-feature="crowd"><span class="feature-icon">👥</span><h4>Live Crowd Levels</h4><p>Avoid busy areas.</p></div>
       </div>
-    </header>
-
-    <!-- ========================== -->
-    <!-- SECTION 1: Venue Finder -->
-    <!-- ========================== -->
-    <section id="venue-finder">
-      <div class="hero">
-        <div class="hero-content">
-          <h2>Your personal Olympic companion</h2>
-          <p>Search for venues, check accessibility, monitor crowd levels, and save your favourites.</p>
-          <div class="features">
-            <div class="feature-box"><span class="feature-icon">🔍</span><h4>Quick Search</h4><p>Find any venue instantly.</p></div>
-            <div class="feature-box"><span class="feature-icon">🗺️</span><h4>Interactive Map</h4><p>See all venues on a live map.</p></div>
-            <div class="feature-box"><span class="feature-icon">♿</span><h4>Accessibility Info</h4><p>Step‑free access clearly marked.</p></div>
-            <div class="feature-box"><span class="feature-icon">👥</span><h4>Live Crowd Levels</h4><p>Avoid busy areas.</p></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Search Bar -->
-      <div id="search-container">
-        <input type="text" id="search-input" placeholder="Search for a venue (e.g. Victoria Park)...">
-        <button id="search-btn">🔍 Search</button>
-      </div>
-
-      <!-- Venue List -->
-      <div id="venue-list"></div>
-
-      <!-- Map -->
-      <div id="map"></div>
-
-      <!-- Favourites Panel -->
-      <button id="fav-toggle">❤️ My Favourites</button>
-      <div id="favourites-panel" style="display:none;">
-        <h3>My Favourite Venues</h3>
-        <ul id="fav-list"></ul>
-      </div>
-    </section>
-
-    <!-- ========================== -->
-    <!-- SECTION 2: Public Transport -->
-    <!-- ========================== -->
-    <section id="transport">
-      <div class="content-card">
-        <h2>🚌 Public Transport to Your Venue</h2>
-        <p>Select a venue to see the nearest public transport stops and Olympic shuttle services.</p>
-
-        <div class="transport-controls">
-          <label for="venue-select-transport">Choose a venue:</label>
-          <select id="venue-select-transport">
-            <option value="">-- Select a venue --</option>
-          </select>
-        </div>
-
-        <div id="transport-details" style="margin-top: 1.5rem;"></div>
-
-        <div class="transport-summary">
-          <div class="summary-item">
-            <span class="icon">🚊</span>
-            <strong>Train &amp; Bus Services Enhanced</strong>
-            <span class="badge green">Active</span>
-          </div>
-          <div class="summary-item">
-            <span class="icon">🚍</span>
-            <strong>Olympic Express Shuttles (Free)</strong>
-            <span class="badge green">Active</span>
-          </div>
-          <div class="summary-item">
-            <span class="icon">🚲</span>
-            <strong>Bike &amp; E‑scooter Parking</strong>
-            <span class="badge">Available</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================== -->
-    <!-- SECTION 3: Accessibility Settings -->
-    <!-- ========================== -->
-    <section id="accessibility">
-      <div class="content-card">
-        <h2>♿ Accessibility Settings</h2>
-        <p>Customise your venue search. Settings apply immediately to the map and list above.</p>
-
-        <div class="settings-form">
-          <div class="setting-item">
-            <label class="switch-label" for="toggle-stepfree">
-              <span>Show only step‑free venues</span>
-              <input type="checkbox" id="toggle-stepfree" class="toggle-switch" />
-              <span class="slider"></span>
-            </label>
-          </div>
-          <div class="setting-item">
-            <label class="switch-label" for="toggle-wheelchair">
-              <span>Wheelchair‑accessible toilets only</span>
-              <input type="checkbox" id="toggle-wheelchair" class="toggle-switch" />
-              <span class="slider"></span>
-            </label>
-          </div>
-          <div class="setting-item">
-            <label for="font-size">Font Size</label>
-            <select id="font-size">
-              <option value="default">Default</option>
-              <option value="large">Large</option>
-              <option value="xlarge">Extra Large</option>
-            </select>
-          </div>
-          <button id="apply-accessibility" class="btn-primary">Apply Settings</button>
-        </div>
-
-        <div id="accessibility-status" class="status-message"></div>
-      </div>
-    </section>
-
-    <!-- ========================== -->
-    <!-- SECTION 4: Real‑time Crowd Alerts -->
-    <!-- ========================== -->
-    <section id="alerts">
-      <div class="content-card">
-        <h2>📢 Live Crowd Alerts</h2>
-        <p>Real‑time occupancy levels for each venue. Data refreshes every 30 seconds.</p>
-
-        <div id="alerts-list">
-          <!-- Dynamically populated by JS -->
-        </div>
-
-        <div class="alerts-footer">
-          <button id="refresh-alerts" class="btn-secondary">🔄 Refresh Now</button>
-          <span id="last-updated"></span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Footer -->
-    <footer>
-      <p>Brisbane 2032 Venue Finder – A prototype digital solution for the Olympic Games.</p>
-      <p>Data sources: Brisbane 2032 Organising Committee & OpenStreetMap. For demonstration only.</p>
-    </footer>
+    </div>
   </div>
 
-  <!-- Leaflet JS -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <!-- App Scripts -->
-  <script src="js/venues.js"></script>
-  <script src="js/map.js"></script>
-  <script src="js/search.js"></script>
-  <script src="js/favourites.js"></script>
-  <script src="js/transport.js"></script>
-  <script src="js/accessibility.js"></script>
-  <script src="js/alerts.js"></script>
-  <script src="js/app.js"></script>
+  <!-- Section 1: Venue Finder -->
+  <section id="venue-finder">
+    <div id="search-container">
+      <input type="text" id="search-input" placeholder="Search venue (e.g. Gabba, Victoria Park)...">
+      <button id="search-btn"><i class="fas fa-search"></i> Search</button>
+    </div>
+    <div id="venue-list"></div>
+    <div id="map"></div>
+    <button id="fav-toggle"><i class="fas fa-heart"></i> My Favourites</button>
+    <div id="favourites-panel" style="display:none;">
+      <h3><i class="fas fa-star"></i> Favourite Venues</h3>
+      <ul id="fav-list" style="list-style: none; padding-left: 0;"></ul>
+    </div>
+  </section>
+
+  <!-- Section 2: Public Transport -->
+  <section id="transport">
+    <div class="content-card">
+      <h2><i class="fas fa-train"></i> Public Transport to Your Venue</h2>
+      <p>Select a venue to see nearest stops & Olympic shuttles.</p>
+      <div class="transport-controls">
+        <label for="venue-select-transport"><i class="fas fa-location-dot"></i> Choose a venue:</label>
+        <select id="venue-select-transport"></select>
+      </div>
+      <div id="transport-details" style="margin-top: 1.5rem;"></div>
+      <div class="transport-summary">
+        <div class="summary-item"><i class="fas fa-subway"></i><strong>Train & Bus Enhanced</strong><span class="badge green">Active</span></div>
+        <div class="summary-item"><i class="fas fa-bus"></i><strong>Olympic Express (Free)</strong><span class="badge green">Active</span></div>
+        <div class="summary-item"><i class="fas fa-bicycle"></i><strong>Bike & E‑scooter</strong><span class="badge">Available</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Accessibility Settings -->
+  <section id="accessibility">
+    <div class="content-card">
+      <h2><i class="fas fa-wheelchair"></i> Accessibility Settings</h2>
+      <p>Customise your venue search. Settings apply immediately to map & venue list.</p>
+      <div class="settings-form">
+        <div class="setting-item"><label><i class="fas fa-door-open"></i> Show only step‑free venues</label><input type="checkbox" id="toggle-stepfree"></div>
+        <div class="setting-item"><label><i class="fas fa-restroom"></i> Wheelchair‑accessible toilets only</label><input type="checkbox" id="toggle-wheelchair"></div>
+        <div class="setting-item"><label>Font Size </label><select id="font-size"><option value="default">Default</option><option value="large">Large</option><option value="xlarge">Extra Large</option></select></div>
+        <button id="apply-accessibility" class="btn-primary">Apply Filters</button>
+      </div>
+      <div id="accessibility-status" class="status-message"></div>
+    </div>
+  </section>
+
+  <!-- Section 4: Real‑time Crowd Alerts -->
+  <section id="alerts">
+    <div class="content-card">
+      <h2><i class="fas fa-chart-line"></i> Live Crowd Alerts</h2>
+      <p>Real‑time occupancy levels — updates every 30 seconds.</p>
+      <div id="alerts-list"></div>
+      <div class="alerts-footer"><button id="refresh-alerts" class="btn-secondary"><i class="fas fa-sync-alt"></i> Refresh Now</button> <span id="last-updated"></span></div>
+    </div>
+  </section>
+  <footer>
+    <p>🏅 Brisbane 2032 Venue Finder – Prototype for inclusive & smart Olympic experience.</p>
+    <p>Data sources: simulated for demonstration. All features interactive.</p>
+  </footer>
+</div>
+
+<script>
+  // ----------------------------- MOCK VENUES DATA (Brisbane) -------------------------
+  const venuesData = [
+    { id: 1, name: "The Gabba (Cricket Ground)", lat: -27.4858, lng: 153.0382, stepFree: true, wheelchairToilets: true, crowdPercent: 45, transport: { train: "Vulture Street Station (500m)", bus: "Route 111, 200, 222", shuttle: "Olympic Loop G1" } },
+    { id: 2, name: "Victoria Park / Barrambin", lat: -27.449, lng: 153.024, stepFree: true, wheelchairToilets: true, crowdPercent: 28, transport: { train: "Bowen Hills Station (10min walk)", bus: "Route 333, 340", shuttle: "Zone E Shuttle" } },
+    { id: 3, name: "Brisbane Arena (Roma St)", lat: -27.4661, lng: 153.0182, stepFree: true, wheelchairToilets: true, crowdPercent: 62, transport: { train: "Roma Street Station (2min)", bus: "Route 375, 385", shuttle: "Free express shuttle" } },
+    { id: 4, name: "Suncorp Stadium", lat: -27.4648, lng: 153.0098, stepFree: true, wheelchairToilets: true, crowdPercent: 80, transport: { train: "Milton Station (300m)", bus: "Route 411, 412", shuttle: "Stadium Express" } },
+    { id: 5, name: "Chandler Aquatic Centre", lat: -27.5112, lng: 153.1491, stepFree: true, wheelchairToilets: false, crowdPercent: 15, transport: { train: "Manly Station (4km) + shuttle", bus: "Route 240, 242", shuttle: "Aqua Shuttle" } },
+    { id: 6, name: "South Bank Cultural Forecourt", lat: -27.4766, lng: 153.0197, stepFree: true, wheelchairToilets: true, crowdPercent: 53, transport: { train: "South Bank Station (5min)", bus: "Route 130, 140", shuttle: "Cultural Centre Shuttle" } },
+    { id: 7, name: "Ballymore Stadium", lat: -27.4378, lng: 153.0115, stepFree: false, wheelchairToilets: false, crowdPercent: 22, transport: { train: "Wilston station (1.2km)", bus: "Route 360, 361", shuttle: "Ballymore Link" } }
+  ];
+
+  let currentVenues = [...venuesData];
+  let favourites = []; // store ids
+  let map, markersLayer, currentFilter = { stepFreeOnly: false, wcToiletsOnly: false };
+
+  // Helper functions
+  function filterVenuesByAccessibility(venues, stepFreeOnly, wcOnly) {
+    return venues.filter(v => {
+      if (stepFreeOnly && !v.stepFree) return false;
+      if (wcOnly && !v.wheelchairToilets) return false;
+      return true;
+    });
+  }
+
+  function updateVenueListAndMap() {
+    let searchTerm = document.getElementById('search-input').value.toLowerCase();
+    let stepFree = document.getElementById('toggle-stepfree').checked;
+    let wc = document.getElementById('toggle-wheelchair').checked;
+    let filteredByAccess = filterVenuesByAccessibility(venuesData, stepFree, wc);
+    let finalFiltered = filteredByAccess.filter(v => v.name.toLowerCase().includes(searchTerm));
+    currentVenues = finalFiltered;
+    renderVenueList(finalFiltered);
+    updateMapMarkers(finalFiltered);
+    populateTransportSelect(finalFiltered);
+    renderAlertsList(finalFiltered);
+  }
+
+  function renderVenueList(venues) {
+    const container = document.getElementById('venue-list');
+    if (!container) return;
+    container.innerHTML = '';
+    venues.forEach(venue => {
+      const isFav = favourites.includes(venue.id);
+      const card = document.createElement('div');
+      card.className = 'venue-card';
+      card.innerHTML = `
+        <div class="venue-info">
+          <h4><i class="fas fa-map-pin"></i> ${venue.name}</h4>
+          <p>♿ ${venue.stepFree ? 'Step-free ✓' : 'Step-free ✗'}  |  🚻 ${venue.wheelchairToilets ? 'Accessible WC ✓' : 'Standard WC'}</p>
+          <small>Crowd: ${getCrowdText(venue.crowdPercent)}</small>
+        </div>
+        <button class="fav-btn ${isFav ? 'active' : ''}" data-id="${venue.id}">${isFav ? '❤️' : '🤍'}</button>
+      `;
+      card.querySelector('.fav-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleFavourite(venue.id);
+      });
+      container.appendChild(card);
+    });
+  }
+
+  function getCrowdText(percent) {
+    if (percent < 30) return '🟢 Low';
+    if (percent < 70) return '🟠 Moderate';
+    return '🔴 High';
+  }
+
+  function updateMapMarkers(venues) {
+    if (map && markersLayer) map.removeLayer(markersLayer);
+    markersLayer = L.layerGroup().addTo(map);
+    venues.forEach(venue => {
+      const crowdIcon = venue.crowdPercent < 30 ? '🟢' : (venue.crowdPercent < 70 ? '🟠' : '🔴');
+      const marker = L.marker([venue.lat, venue.lng]).bindPopup(`
+        <b>${venue.name}</b><br>
+        ♿ ${venue.stepFree ? 'Step-free access' : 'Limited step-free'}<br>
+        🚻 ${venue.wheelchairToilets ? 'Wheelchair WC available' : 'No accessible WC'}<br>
+        👥 Crowd: ${getCrowdText(venue.crowdPercent)}<br>
+        ⭐ <button id="favFromMap-${venue.id}" style="margin-top:5px;">❤️ Toggle favourite</button>
+      `);
+      marker.on('popupopen', () => {
+        const btn = document.getElementById(`favFromMap-${venue.id}`);
+        if (btn) btn.onclick = () => toggleFavourite(venue.id);
+      });
+      markersLayer.addLayer(marker);
+    });
+  }
+
+  function toggleFavourite(id) {
+    if (favourites.includes(id)) {
+      favourites = favourites.filter(fid => fid !== id);
+    } else {
+      favourites.push(id);
+    }
+    updateVenueListAndMap();
+    renderFavouritesPanel();
+    updateFavButtonsState();
+  }
+
+  function renderFavouritesPanel() {
+    const panel = document.getElementById('fav-list');
+    if (!panel) return;
+    const favVenues = venuesData.filter(v => favourites.includes(v.id));
+    panel.innerHTML = favVenues.map(v => `<li style="margin-bottom:10px;"><i class="fas fa-heart" style="color:#ef4444;"></i> ${v.name} <button class="remove-fav" data-id="${v.id}" style="margin-left:12px; background:#e2e8f0; border:none; border-radius:20px; padding:2px 8px;">Remove</button></li>`).join('');
+    document.querySelectorAll('.remove-fav').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const id = parseInt(btn.getAttribute('data-id'));
+        toggleFavourite(id);
+      });
+    });
+  }
+
+  function updateFavButtonsState() {
+    document.querySelectorAll('.fav-btn').forEach(btn => {
+      const id = parseInt(btn.getAttribute('data-id'));
+      if (favourites.includes(id)) {
+        btn.innerHTML = '❤️';
+        btn.classList.add('active');
+      } else {
+        btn.innerHTML = '🤍';
+        btn.classList.remove('active');
+      }
+    });
+  }
+
+  // Transport
+  function populateTransportSelect(venues) {
+    const sel = document.getElementById('venue-select-transport');
+    if (!sel) return;
+    sel.innerHTML = '<option value="">-- Select a venue --</option>';
+    venues.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v.id;
+      opt.textContent = v.name;
+      sel.appendChild(opt);
+    });
+  }
+  function showTransportDetails(venueId) {
+    const venue = venuesData.find(v => v.id == venueId);
+    const detailsDiv = document.getElementById('transport-details');
+    if (!venue) { detailsDiv.innerHTML = '<p>✨ Select a venue to see transport options.</p>'; return; }
+    detailsDiv.innerHTML = `
+      <div style="background:#eef2ff; border-radius:24px; padding:1rem;">
+        <h4><i class="fas fa-train"></i> ${venue.name}</h4>
+        <p><i class="fas fa-subway"></i> <strong>Train:</strong> ${venue.transport.train}<br>
+        <i class="fas fa-bus"></i> <strong>Bus:</strong> ${venue.transport.bus}<br>
+        <i class="fas fa-shuttle-van"></i> <strong>Olympic Shuttle:</strong> ${venue.transport.shuttle}<br>
+        🚲 Bike parking & e‑scooter zones available nearby.</p>
+      </div>
+    `;
+  }
+
+  // Alerts with live simulation
+  let alertInterval;
+  function renderAlertsList(venues) {
+    const container = document.getElementById('alerts-list');
+    if (!container) return;
+    container.innerHTML = venues.map(v => {
+      let levelClass = 'low';
+      let levelText = 'Low';
+      if (v.crowdPercent >= 70) { levelClass = 'high'; levelText = 'High'; }
+      else if (v.crowdPercent >= 30) { levelClass = 'medium'; levelText = 'Moderate'; }
+      return `
+        <div class="alert-item">
+          <span><strong>${v.name}</strong>  👥 Occupancy: ${v.crowdPercent}%</span>
+          <span class="crowd-level ${levelClass}">${levelText}</span>
+        </div>
+      `;
+    }).join('');
+    document.getElementById('last-updated').innerHTML = `Last update: ${new Date().toLocaleTimeString()}`;
+  }
+
+  function simulateCrowdUpdate() {
+    venuesData.forEach(v => {
+      let change = Math.floor(Math.random() * 15) - 5;
+      let newVal = v.crowdPercent + change;
+      newVal = Math.min(98, Math.max(5, newVal));
+      v.crowdPercent = newVal;
+    });
+    // refresh current view respecting filters/search
+    updateVenueListAndMap();
+    const currentTransportVenue = document.getElementById('venue-select-transport').value;
+    if (currentTransportVenue) showTransportDetails(currentTransportVenue);
+  }
+
+  // Accessibility apply + font size
+  function applyAccessibilityFilters() {
+    updateVenueListAndMap();
+    const stepFree = document.getElementById('toggle-stepfree').checked;
+    const wc = document.getElementById('toggle-wheelchair').checked;
+    const msg = `✅ Filters applied: ${stepFree ? 'step-free only, ' : ''}${wc ? 'wheelchair toilets only' : 'all venues'}`;
+    document.getElementById('accessibility-status').innerHTML = msg;
+    setTimeout(() => { document.getElementById('accessibility-status').innerHTML = ''; }, 2000);
+  }
+
+  function setFontSize(size) {
+    const root = document.documentElement;
+    if (size === 'large') root.style.fontSize = '18px';
+    else if (size === 'xlarge') root.style.fontSize = '22px';
+    else root.style.fontSize = '16px';
+  }
+
+  // -------- Click Handlers for 4 Topics (Feature boxes + Nav) ----------
+  function initClickableTopics() {
+    // Sticky nav buttons
+    document.querySelectorAll('.nav-topic').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sectionId = btn.getAttribute('data-section');
+        const section = document.getElementById(sectionId);
+        if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+    // Feature boxes (hero)
+    const featureMap = {
+      'search': () => { document.getElementById('search-input').focus(); document.getElementById('venue-finder').scrollIntoView({ behavior: 'smooth' }); },
+      'map': () => { document.getElementById('map').scrollIntoView({ behavior: 'smooth' }); },
+      'access': () => { document.getElementById('accessibility').scrollIntoView({ behavior: 'smooth' }); },
+      'crowd': () => { document.getElementById('alerts').scrollIntoView({ behavior: 'smooth' }); }
+    };
+    document.querySelectorAll('.feature-box').forEach(box => {
+      const type = box.getAttribute('data-feature');
+      if (type && featureMap[type]) {
+        box.addEventListener('click', featureMap[type]);
+      }
+    });
+  }
+
+  // Favourites toggle visibility
+  document.getElementById('fav-toggle')?.addEventListener('click', () => {
+    const panel = document.getElementById('favourites-panel');
+    panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+    renderFavouritesPanel();
+  });
+
+  // initial load and event binding
+  window.addEventListener('load', () => {
+    map = L.map('map').setView([-27.47, 153.03], 12);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> & contributors'
+    }).addTo(map);
+
+    markersLayer = L.layerGroup().addTo(map);
+    updateVenueListAndMap();
+    populateTransportSelect(venuesData);
+    renderFavouritesPanel();
+    // Transport select listener
+    document.getElementById('venue-select-transport').addEventListener('change', (e) => {
+      if (e.target.value) showTransportDetails(parseInt(e.target.value));
+      else document.getElementById('transport-details').innerHTML = '<p>Select a venue for transport info.</p>';
+    });
+    document.getElementById('search-btn').addEventListener('click', () => updateVenueListAndMap());
+    document.getElementById('search-input').addEventListener('input', () => updateVenueListAndMap());
+    document.getElementById('apply-accessibility').addEventListener('click', applyAccessibilityFilters);
+    document.getElementById('refresh-alerts').addEventListener('click', () => { simulateCrowdUpdate(); renderAlertsList(currentVenues); });
+    document.getElementById('font-size').addEventListener('change', (e) => setFontSize(e.target.value));
+    // live alert interval every 30 sec
+    if (alertInterval) clearInterval(alertInterval);
+    alertInterval = setInterval(() => {
+      simulateCrowdUpdate();
+      renderAlertsList(currentVenues);
+    }, 30000);
+    initClickableTopics();
+    // default show first venue transport hint
+    document.getElementById('transport-details').innerHTML = '<p>✨ Select a venue from dropdown to view routes.</p>';
+  });
+</script>
 </body>
 </html>
